@@ -1,12 +1,8 @@
-FROM node:14 AS nodeapi-build
-WORKDIR /usr/src/app
-COPY ./ ./nodeapi/
-RUN cd nodeapi && npm install
-
-FROM node:14
-WORKDIR /usr/src/app/
-COPY --from=nodeapi-build /usr/src/app/nodeapi/ ./
-RUN ls
+#Build stage for nodeapi
+FROM node:16-alpine AS builder
+WORKDIR /app
+COPY package*.json ./
+RUN npm install --only=production
+COPY ./ ./
 EXPOSE 5000
-CMD ["/bin/sh", "-c", "cd /usr/src/app/ && npm start"]
-# Test3
+CMD ["node", "server.js"]
